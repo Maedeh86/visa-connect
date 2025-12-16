@@ -196,6 +196,8 @@
   font-size: 1rem;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
   font-family: inherit;
+  color: #1f2937;
+  background: #ffffff;
 }
 
 .input:focus,
@@ -204,6 +206,14 @@
   outline: none;
   border-color: var(--gold);
   box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+  color: #1f2937;
+}
+
+.input::placeholder,
+.select::placeholder,
+.textarea::placeholder {
+  color: #9ca3af;
+  opacity: 1;
 }
 
 .textarea {
@@ -297,6 +307,7 @@
 .notesSection {
   padding: 4rem 2rem;
   background-color: white;
+  
 }
 
 .notesList {

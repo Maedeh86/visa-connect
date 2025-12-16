@@ -7,7 +7,7 @@ export default function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [message, setMessage] = useState('');
 
-  const whatsappNumber = '+971501234567'; // Replace with your actual WhatsApp number
+  const whatsappNumber = '+46733722322'; //  WhatsApp number
 
   const toggleChat = () => {
     setIsOpen(!isOpen);

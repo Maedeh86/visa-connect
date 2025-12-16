@@ -1,5 +1,5 @@
 import Link from "next/link";
-import ImageCarousel from "@/components/ui/ImageCarousel";
+import ImageCarousel from "../components/ui/ImageCarousel";
 import styles from "./page.module.css";
 
 export default function Home() {
@@ -97,7 +97,7 @@ export default function Home() {
       {/* Image Carousel Section */}
       <section className={styles.carouselSection}>
         <div className={styles.container}>
-          <ImageCarousel images={carouselImages} autoPlayInterval={5000} />
+          <ImageCarousel images={carouselImages} autoPlayInterval={8000} />
         </div>
       </section>
 

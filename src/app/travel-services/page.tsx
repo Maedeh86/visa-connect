@@ -113,24 +113,46 @@ export default function TravelServices() {
           <h2 className={styles.sectionTitle}>Our Travel Services</h2>
           <div className={styles.servicesGrid}>
             <div className={styles.serviceItem}>
+              <div className={styles.iconWrapper}>
+                <svg className={styles.icon} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+              </div>
               <h3 className={styles.serviceTitle}>Hotel Booking</h3>
               <p className={styles.serviceDescription}>
                 Premium hotel reservations worldwide with the best rates and locations.
               </p>
             </div>
             <div className={styles.serviceItem}>
+              <div className={styles.iconWrapper}>
+                <svg className={styles.icon} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2" />
+                </svg>
+              </div>
               <h3 className={styles.serviceTitle}>Rent a Car</h3>
               <p className={styles.serviceDescription}>
                 Flexible car rental services with a wide range of vehicles for your comfort.
               </p>
             </div>
             <div className={styles.serviceItem}>
+              <div className={styles.iconWrapper}>
+                <svg className={styles.icon} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                </svg>
+              </div>
               <h3 className={styles.serviceTitle}>VIP Service</h3>
               <p className={styles.serviceDescription}>
                 Luxury airport pickup and personalized transportation to any destination.
               </p>
             </div>
             <div className={styles.serviceItem}>
+              <div className={styles.iconWrapper}>
+                <svg className={styles.icon} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-3-3v6" />
+                </svg>
+              </div>
               <h3 className={styles.serviceTitle}>Medical Help</h3>
               <p className={styles.serviceDescription}>
                 Complete medical travel packages with hospital coordination and accommodation.
