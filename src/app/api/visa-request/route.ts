@@ -79,50 +79,6 @@ export async function POST(request: NextRequest) {
     console.log('Purpose:', purpose);
     console.log('Additional Info:', additionalInfo);
 
-    /*
-    TODO: Add email sending functionality here
-
-    Example with Nodemailer:
-
-    const nodemailer = require('nodemailer');
-
-    const transporter = nodemailer.createTransport({
-      service: 'gmail',
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASSWORD,
-      },
-    });
-
-    const mailOptions = {
-      from: process.env.EMAIL_USER,
-      to: process.env.CONTACT_EMAIL,
-      subject: `New Visa Request - ${destinationCountry} (${visaType})`,
-      html: `
-        <h2>New Visa Service Request</h2>
-        <h3>Personal Information</h3>
-        <p><strong>Name:</strong> ${fullName}</p>
-        <p><strong>Email:</strong> ${email}</p>
-        <p><strong>Phone:</strong> ${phone}</p>
-        <p><strong>Passport:</strong> ${passportNumber}</p>
-        <p><strong>Nationality:</strong> ${nationality}</p>
-
-        <h3>Visa Details</h3>
-        <p><strong>Destination:</strong> ${destinationCountry}</p>
-        <p><strong>Visa Type:</strong> ${visaType}</p>
-        <p><strong>Travel Date:</strong> ${travelDate}</p>
-        <p><strong>Return Date:</strong> ${returnDate}</p>
-        <p><strong>Purpose:</strong> ${purpose}</p>
-
-        <h3>Additional Information</h3>
-        <p>${additionalInfo || 'None provided'}</p>
-      `,
-    };
-
-    await transporter.sendMail(mailOptions);
-    */
-
-    // For MVP: Return success without actually sending email
     return NextResponse.json(
       {
         success: true,

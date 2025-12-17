@@ -30,41 +30,7 @@ export async function POST(request: NextRequest) {
     console.log('Service:', service);
     console.log('Message:', message);
 
-    /*
-    TODO: Add email sending functionality here
-
-    Example with Nodemailer:
-
-    const nodemailer = require('nodemailer');
-
-    const transporter = nodemailer.createTransport({
-      service: 'gmail', // or your email service
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASSWORD,
-      },
-    });
-
-    const mailOptions = {
-      from: process.env.EMAIL_USER,
-      to: process.env.CONTACT_EMAIL, // Your business email
-      subject: `New Contact Form Submission - ${service}`,
-      html: `
-        <h2>New Contact Form Submission</h2>
-        <p><strong>Name:</strong> ${name}</p>
-        <p><strong>Email:</strong> ${email}</p>
-        <p><strong>Phone:</strong> ${phone}</p>
-        <p><strong>Service:</strong> ${service}</p>
-        <p><strong>Message:</strong></p>
-        <p>${message}</p>
-      `,
-    };
-
-    await transporter.sendMail(mailOptions);
-    */
-
-    // For MVP: Return success without actually sending email
-    // In production, you would send the email above
+  
     return NextResponse.json(
       {
         success: true,

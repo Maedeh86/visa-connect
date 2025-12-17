@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Log the embassy appointment request (for MVP)
+    // Log the embassy appointment request
     console.log('Embassy Appointment Request:');
     console.log('Full Name:', fullName);
     console.log('Email:', email);
@@ -73,52 +73,6 @@ export async function POST(request: NextRequest) {
     console.log('Documents Prepared:', documentsPrepared);
     console.log('Additional Info:', additionalInfo);
 
-    /*
-    TODO: Add email sending functionality here
-
-    Example with Nodemailer:
-
-    const nodemailer = require('nodemailer');
-
-    const transporter = nodemailer.createTransport({
-      service: 'gmail',
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASSWORD,
-      },
-    });
-
-    const mailOptions = {
-      from: process.env.EMAIL_USER,
-      to: process.env.CONTACT_EMAIL,
-      subject: `New Embassy Appointment Request - ${embassy}`,
-      html: `
-        <h2>New Embassy Appointment Request</h2>
-
-        <h3>Personal Information</h3>
-        <p><strong>Name:</strong> ${fullName}</p>
-        <p><strong>Email:</strong> ${email}</p>
-        <p><strong>Phone:</strong> ${phone}</p>
-        <p><strong>Passport:</strong> ${passportNumber}</p>
-        <p><strong>Nationality:</strong> ${nationality}</p>
-
-        <h3>Appointment Details</h3>
-        <p><strong>Embassy:</strong> ${embassy}</p>
-        <p><strong>Appointment Type:</strong> ${appointmentType}</p>
-        <p><strong>Preferred Date:</strong> ${preferredDate}</p>
-        <p><strong>Alternate Date:</strong> ${alternateDate || 'Not provided'}</p>
-        <p><strong>Urgency:</strong> ${urgency}</p>
-        <p><strong>Documents Ready:</strong> ${documentsPrepared}</p>
-
-        <h3>Additional Information</h3>
-        <p>${additionalInfo || 'None provided'}</p>
-      `,
-    };
-
-    await transporter.sendMail(mailOptions);
-    */
-
-    // For MVP: Return success without actually sending email
     return NextResponse.json(
       {
         success: true,
