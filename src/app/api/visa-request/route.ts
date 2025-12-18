@@ -1,96 +1,101 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server'
+import nodemailer from 'nodemailer'
+import { supabase } from '@/lib/supabase'
+import { VisaRequest } from '@/lib/types'
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
+    const body = await request.json()
     const {
       fullName,
       email,
       phone,
       passportNumber,
       nationality,
-      destinationCountry,
+      destination,
       visaType,
       travelDate,
       returnDate,
       purpose,
-      additionalInfo,
-    } = body;
+      additionalInfo
+    } = body
 
-    // Validation
-    if (
-      !fullName ||
-      !email ||
-      !phone ||
-      !passportNumber ||
-      !nationality ||
-      !destinationCountry ||
-      !visaType ||
-      !travelDate ||
-      !returnDate ||
-      !purpose
-    ) {
+    // Validate required fields
+    if (!fullName || !email || !phone) {
       return NextResponse.json(
-        { error: 'All required fields must be filled' },
+        { error: 'Full name, email, and phone are required' },
         { status: 400 }
-      );
+      )
     }
 
-    // Email validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return NextResponse.json(
-        { error: 'Invalid email address' },
-        { status: 400 }
-      );
+    // Supabase Database
+    const visaData: VisaRequest = {
+      full_name: fullName,
+      email,
+      phone,
+      nationality: nationality || null,
+      visa_type: visaType || null,
+      destination_country: destination || null,
+      travel_purpose: purpose || null,
+      intended_travel_date: travelDate || null,
+      additional_info: additionalInfo || null,
+      status: 'pending'
     }
 
-    // Date validation (travel date should be after today, return after travel)
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const travel = new Date(travelDate);
-    const returnD = new Date(returnDate);
+    const { data: savedData, error: dbError } = await supabase
+      .from('visa_requests')
+      .insert([visaData])
+      .select()
 
-    if (travel < today) {
-      return NextResponse.json(
-        { error: 'Travel date must be in the future' },
-        { status: 400 }
-      );
+    if (dbError) {
+      console.error(' Database error:', dbError)
+    } else {
+      console.log('Visa request saved to database:', savedData)
     }
 
-    if (returnD <= travel) {
-      return NextResponse.json(
-        { error: 'Return date must be after travel date' },
-        { status: 400 }
-      );
-    }
-
-    // Log the visa request submission (for MVP)
-    console.log('Visa Request Submission:');
-    console.log('Full Name:', fullName);
-    console.log('Email:', email);
-    console.log('Phone:', phone);
-    console.log('Passport Number:', passportNumber);
-    console.log('Nationality:', nationality);
-    console.log('Destination:', destinationCountry);
-    console.log('Visa Type:', visaType);
-    console.log('Travel Date:', travelDate);
-    console.log('Return Date:', returnDate);
-    console.log('Purpose:', purpose);
-    console.log('Additional Info:', additionalInfo);
-
-    return NextResponse.json(
-      {
-        success: true,
-        message: 'Visa request submitted successfully (MVP mode - not actually sent)',
+    const transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: {
+        user: process.env.GMAIL_USER,
+        pass: process.env.GMAIL_APP_PASSWORD,
       },
-      { status: 200 }
-    );
+    })
+
+    const mailOptions = {
+      from: process.env.GMAIL_USER,
+      to: process.env.GMAIL_USER,
+      subject: `New Visa Request: ${visaType || 'Type not specified'}`,
+      html: `
+        <h2>New Visa Request Submission</h2>
+        <p><strong>Full Name:</strong> ${fullName}</p>
+        <p><strong>Email:</strong> ${email}</p>
+        <p><strong>Phone:</strong> ${phone}</p>
+        <p><strong>Passport Number:</strong> ${passportNumber || 'Not provided'}</p>
+        <p><strong>Nationality:</strong> ${nationality || 'Not provided'}</p>
+        <p><strong>Destination:</strong> ${destination || 'Not provided'}</p>
+        <p><strong>Visa Type:</strong> ${visaType || 'Not provided'}</p>
+        <p><strong>Travel Date:</strong> ${travelDate || 'Not provided'}</p>
+        <p><strong>Return Date:</strong> ${returnDate || 'Not provided'}</p>
+        <p><strong>Purpose:</strong> ${purpose || 'Not provided'}</p>
+        <p><strong>Additional Info:</strong> ${additionalInfo || 'None'}</p>
+        ${savedData ? `<p><small>Saved to Database (ID: ${savedData[0]?.id})</small></p>` : ''}
+      `,
+    }
+
+    await transporter.sendMail(mailOptions)
+    console.log('Visa request email sent successfully')
+
+    return NextResponse.json({
+      success: true,
+      message: 'Visa request submitted successfully',
+      data: savedData?.[0] || null
+    })
+
   } catch (error) {
-    console.error('Error processing visa request:', error);
+    console.error(' Visa request error:', error)
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { error: 'Failed to submit visa request' },
       { status: 500 }
-    );
+    )
   }
 }
