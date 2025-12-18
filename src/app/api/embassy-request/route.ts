@@ -1,8 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server'
+import nodemailer from 'nodemailer'
+import { supabase } from '@/lib/supabase'
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
+    const body = await request.json()
     const {
       fullName,
       email,
@@ -12,79 +14,83 @@ export async function POST(request: NextRequest) {
       embassy,
       appointmentType,
       preferredDate,
-      alternateDate,
-      urgency,
       documentsPrepared,
-      additionalInfo,
-    } = body;
+      additionalInfo
+    } = body
 
-    // Validation
-    if (
-      !fullName ||
-      !email ||
-      !phone ||
-      !passportNumber ||
-      !nationality ||
-      !embassy ||
-      !appointmentType ||
-      !preferredDate ||
-      !urgency ||
-      !documentsPrepared
-    ) {
+    if (!fullName || !email || !phone) {
       return NextResponse.json(
-        { error: 'All required fields must be filled' },
+        { error: 'Full name, email, and phone are required' },
         { status: 400 }
-      );
+      )
     }
 
-    // Email validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return NextResponse.json(
-        { error: 'Invalid email address' },
-        { status: 400 }
-      );
+    // Save to Database
+    const { data: savedData, error: dbError } = await supabase
+      .from('embassy_appointments')
+      .insert([{
+        full_name: fullName,
+        email: email,
+        phone: phone,
+        passport_number: passportNumber || null,
+        nationality: nationality || null,
+        embassy_location: embassy || null,
+        appointment_type: appointmentType || null,
+        preferred_date: preferredDate || null,
+        documents_ready: documentsPrepared === 'yes',
+        additional_notes: additionalInfo || null,
+        status: 'pending'
+      }])
+      .select()
+
+    if (dbError) {
+      console.error(' Database error:', dbError)
+    } else {
+      console.log(' Embassy appointment saved to database:', savedData)
     }
 
-    // Date validation
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const preferred = new Date(preferredDate);
-
-    if (preferred < today) {
-      return NextResponse.json(
-        { error: 'Preferred date must be in the future' },
-        { status: 400 }
-      );
-    }
-
-    // Log the embassy appointment request
-    console.log('Embassy Appointment Request:');
-    console.log('Full Name:', fullName);
-    console.log('Email:', email);
-    console.log('Phone:', phone);
-    console.log('Passport Number:', passportNumber);
-    console.log('Nationality:', nationality);
-    console.log('Embassy:', embassy);
-    console.log('Appointment Type:', appointmentType);
-    console.log('Preferred Date:', preferredDate);
-    console.log('Alternate Date:', alternateDate || 'Not provided');
-    console.log('Urgency:', urgency);
-    console.log('Documents Prepared:', documentsPrepared);
-    console.log('Additional Info:', additionalInfo);
-
-    return NextResponse.json(
-      {
-        success: true,
-        message: 'Embassy appointment request submitted successfully (MVP mode - not actually sent)',
+    // Send Email
+    const transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: {
+        user: process.env.GMAIL_USER,
+        pass: process.env.GMAIL_APP_PASSWORD,
       },
-      { status: 200 }
-    );
+    })
+
+    await transporter.sendMail({
+      from: process.env.GMAIL_USER,
+      to: process.env.GMAIL_USER,
+      subject: `New Embassy Appointment: ${appointmentType || 'No type'}`,
+      html: `
+        <h2>New Embassy Appointment Request</h2>
+        <p><strong>Full Name:</strong> ${fullName}</p>
+        <p><strong>Email:</strong> ${email}</p>
+        <p><strong>Phone:</strong> ${phone}</p>
+        <p><strong>Passport:</strong> ${passportNumber || 'Not provided'}</p>
+        <p><strong>Nationality:</strong> ${nationality || 'Not provided'}</p>
+        <p><strong>Embassy:</strong> ${embassy || 'Not provided'}</p>
+        <p><strong>Appointment Type:</strong> ${appointmentType || 'Not provided'}</p>
+        <p><strong>Preferred Date:</strong> ${preferredDate || 'Not provided'}</p>
+        <p><strong>Documents Ready:</strong> ${documentsPrepared === 'yes' ? 'Yes' : 'No'}</p>
+        <p><strong>Additional Info:</strong> ${additionalInfo || 'None'}</p>
+        ${savedData ? `<p><small>Saved to Database (ID: ${savedData[0]?.id})</small></p>` : ''}
+      `
+    })
+
+    console.log('Embassy appointment email sent successfully')
+
+    return NextResponse.json({
+      success: true,
+      message: 'Embassy appointment submitted successfully',
+      data: savedData?.[0] || null
+    })
+
   } catch (error) {
-    console.error('Error processing embassy appointment request:', error);
+    console.error('Embassy appointment error:', error)
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { error: 'Failed to submit embassy appointment' },
       { status: 500 }
-    );
+    )
   }
 }

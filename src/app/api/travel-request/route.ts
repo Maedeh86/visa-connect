@@ -1,124 +1,105 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server'
+import nodemailer from 'nodemailer'
+import { supabase } from '@/lib/supabase'
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
+    const body = await request.json()
     const {
+      serviceType,
       fullName,
       email,
       phone,
-      serviceType,
-      destination,
-      checkIn,
-      checkOut,
-      guests,
-      pickupLocation,
-      dropoffLocation,
-      rentalStartDate,
-      rentalEndDate,
-      carType,
-      pickupPoint,
-      dropoffPoint,
-      serviceDate,
-      serviceTime,
-      passengers,
       medicalService,
-      hospitalName,
+      destination,
+      hospital,
       appointmentDate,
-      additionalInfo,
-    } = body;
+      checkInDate,
+      checkOutDate,
+      numberOfGuests,
+      hotelPreference,
+      specialRequirements,
+      budgetRange,
+      additionalInfo
+    } = body
 
-    // Basic validation
-    if (!fullName || !email || !phone || !serviceType) {
+    if (!fullName || !email || !phone) {
       return NextResponse.json(
-        { error: 'Required fields are missing' },
+        { error: 'Full name, email, and phone are required' },
         { status: 400 }
-      );
+      )
     }
 
-    // Email validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return NextResponse.json(
-        { error: 'Invalid email address' },
-        { status: 400 }
-      );
+    //Save to Database
+    const { data: savedData, error: dbError } = await supabase
+      .from('travel_requests')
+      .insert([{
+        full_name: fullName,
+        email: email,
+        phone: phone,
+        service_type: serviceType || null,
+        destination: destination || null,
+        check_in_date: checkInDate || appointmentDate || null,
+        check_out_date: checkOutDate || null,
+        number_of_guests: numberOfGuests || null,
+        special_requirements: specialRequirements || additionalInfo || null,
+        budget_range: budgetRange || null,
+        status: 'pending'
+      }])
+      .select()
+
+    if (dbError) {
+      console.error(' Database error:', dbError)
+    } else {
+      console.log('Travel request saved to database:', savedData)
     }
 
-    // Service-specific validation
-    if (serviceType === 'hotel' && (!destination || !checkIn || !checkOut || !guests)) {
-      return NextResponse.json(
-        { error: 'Hotel booking requires destination, check-in, check-out dates, and number of guests' },
-        { status: 400 }
-      );
-    }
-
-    if (serviceType === 'car' && (!pickupLocation || !dropoffLocation || !rentalStartDate || !rentalEndDate || !carType)) {
-      return NextResponse.json(
-        { error: 'Car rental requires pickup/dropoff locations, dates, and car type' },
-        { status: 400 }
-      );
-    }
-
-    if (serviceType === 'vip' && (!pickupPoint || !dropoffPoint || !serviceDate || !serviceTime || !passengers)) {
-      return NextResponse.json(
-        { error: 'VIP service requires pickup/dropoff points, date, time, and number of passengers' },
-        { status: 400 }
-      );
-    }
-
-    if (serviceType === 'medical' && (!medicalService || !destination || !appointmentDate)) {
-      return NextResponse.json(
-        { error: 'Medical help requires service type, destination, and appointment date' },
-        { status: 400 }
-      );
-    }
-
-    // Log the travel request submission (for MVP)
-    console.log('Travel Service Request:');
-    console.log('Service Type:', serviceType);
-    console.log('Full Name:', fullName);
-    console.log('Email:', email);
-    console.log('Phone:', phone);
-
-    if (serviceType === 'hotel') {
-      console.log('Destination:', destination);
-      console.log('Check-in:', checkIn);
-      console.log('Check-out:', checkOut);
-      console.log('Guests:', guests);
-    } else if (serviceType === 'car') {
-      console.log('Pickup Location:', pickupLocation);
-      console.log('Dropoff Location:', dropoffLocation);
-      console.log('Start Date:', rentalStartDate);
-      console.log('End Date:', rentalEndDate);
-      console.log('Car Type:', carType);
-    } else if (serviceType === 'vip') {
-      console.log('Pickup Point:', pickupPoint);
-      console.log('Dropoff Point:', dropoffPoint);
-      console.log('Service Date:', serviceDate);
-      console.log('Service Time:', serviceTime);
-      console.log('Passengers:', passengers);
-    } else if (serviceType === 'medical') {
-      console.log('Medical Service:', medicalService);
-      console.log('Destination:', destination);
-      console.log('Hospital:', hospitalName);
-      console.log('Appointment Date:', appointmentDate);
-    }
-
-    console.log('Additional Info:', additionalInfo);
-
-    return NextResponse.json(
-      {
-        success: true,
-        message: 'Travel request submitted successfully (MVP mode - not actually sent)',
+    //Send Email
+    const transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: {
+        user: process.env.GMAIL_USER,
+        pass: process.env.GMAIL_APP_PASSWORD,
       },
-      { status: 200 }
-    );
+    })
+
+    await transporter.sendMail({
+      from: process.env.GMAIL_USER,
+      to: process.env.GMAIL_USER,
+      subject: `New Travel Request: ${serviceType || 'No type'}`,
+      html: `
+        <h2>New Travel Service Request</h2>
+        <p><strong>Service Type:</strong> ${serviceType || 'Not provided'}</p>
+        <p><strong>Full Name:</strong> ${fullName}</p>
+        <p><strong>Email:</strong> ${email}</p>
+        <p><strong>Phone:</strong> ${phone}</p>
+        ${medicalService ? `<p><strong>Medical Service:</strong> ${medicalService}</p>` : ''}
+        ${destination ? `<p><strong>Destination:</strong> ${destination}</p>` : ''}
+        ${hospital ? `<p><strong>Hospital:</strong> ${hospital}</p>` : ''}
+        ${appointmentDate ? `<p><strong>Appointment Date:</strong> ${appointmentDate}</p>` : ''}
+        ${checkInDate ? `<p><strong>Check-in Date:</strong> ${checkInDate}</p>` : ''}
+        ${checkOutDate ? `<p><strong>Check-out Date:</strong> ${checkOutDate}</p>` : ''}
+        ${numberOfGuests ? `<p><strong>Number of Guests:</strong> ${numberOfGuests}</p>` : ''}
+        ${hotelPreference ? `<p><strong>Hotel Preference:</strong> ${hotelPreference}</p>` : ''}
+        ${budgetRange ? `<p><strong>Budget Range:</strong> ${budgetRange}</p>` : ''}
+        ${additionalInfo ? `<p><strong>Additional Info:</strong> ${additionalInfo}</p>` : ''}
+        ${savedData ? `<p><small>Saved to Database (ID: ${savedData[0]?.id})</small></p>` : ''}
+      `
+    })
+
+    console.log('Travel request email sent successfully')
+
+    return NextResponse.json({
+      success: true,
+      message: 'Travel request submitted successfully',
+      data: savedData?.[0] || null
+    })
+
   } catch (error) {
-    console.error('Error processing travel request:', error);
+    console.error('Travel request error:', error)
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { error: 'Failed to submit travel request' },
       { status: 500 }
-    );
+    )
   }
 }
